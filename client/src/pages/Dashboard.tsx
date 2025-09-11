@@ -32,7 +32,7 @@ interface SaleData {
   Sales: number;
 }
 
-interface UserSource {
+interface UserSource {7
   name: string;
   values: number;
 }

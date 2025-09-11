@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Layout from './components/Layout';
 import Users from './pages/Users';
 import ProfileEdit from './pages/ProfileEdit';
+import CreditTopUp from './pages/CreditTopUp/CreditTopUp';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Route element={<PrivateRoute />}>
         <Route element={<Layout />}>
           <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/credit' element={<CreditTopUp />} />
           <Route path='/users' element={<Users />} />
           <Route path="/profile/edit" element={<ProfileEdit />} />
         </Route>

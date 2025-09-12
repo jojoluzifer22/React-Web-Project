@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { useAuth } from '../../context/AuthContext';
+
+import { getCredit, topupCredit } from '../../services/credit';
+
 import './CreditTopUp.css';
 import CreditTopUpSkeleton from './CreditTopUpSkeleton';
 
 const CreditTopUp = () => {
   const [loading, setLoading] = useState(true);
+  const {user} = useAuth();
   const [currentCredit, setCurrentCredit] = useState(0);
   const [message, setMessage] = useState({ text: '', type: '' });
   const [topUpAmount, setTopUpAmount] = useState('');
@@ -16,13 +21,44 @@ const CreditTopUp = () => {
 
   useEffect(()=> {
 
-    setLoading(true);
-    const timer = setTimeout(()=>{
-      setCurrentCredit(100);
-      setLoading(false);
-    }, 1500);
+    // setLoading(true);
+    // const timer = setTimeout(()=>{
+    //   setCurrentCredit(100);
+    //   setLoading(false);
+    // }, 1500);
 
-    return ()=> clearTimeout(timer);
+    // return ()=> clearTimeout(timer);
+
+    const fetchCredit = async ()=>{
+
+      try{
+        setLoading(true);
+
+        const response = await getCredit();
+
+        setCurrentCredit(response.data.credit);
+        
+
+      }catch(err){
+
+        console.error("Error fetching credit: ", err);
+
+        const errMsg = err.response?.status === 401 ? 'Please login to view your credit information.': 'Failed to load credit data.';
+        setMessage({text: errMsg , type: 'error'});
+ 
+      }finally{
+        const timer = setTimeout(()=>{
+
+          setLoading(false);
+
+        },1500);
+
+        return () => clearTimeout(timer);
+      }
+
+    }
+
+    fetchCredit();
 
   }, []); 
 

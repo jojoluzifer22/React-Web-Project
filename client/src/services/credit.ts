@@ -1,9 +1,12 @@
 import api from "../lib/api";
 
-export const getCredit = () =>{
-    return api.get('/credit' , {
+export const getCredit = () => {
+    return api.get('/api/credit', {
         withCredentials: true
     });
 }
 
-export const topupCredit = ()=>{}
+export const topupCredit = (amount: number) => {
+
+    return api.post('/api/credit/topup', { amount }, { withCredentials: true });
+}

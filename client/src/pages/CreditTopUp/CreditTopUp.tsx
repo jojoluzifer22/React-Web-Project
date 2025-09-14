@@ -16,18 +16,12 @@ const CreditTopUp = () => {
   const [topUpAmount, setTopUpAmount] = useState('');
 
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const presetAmounts = [5, 10, 100, 300, 500, 1000];
 
 
   useEffect(()=> {
 
-    // setLoading(true);
-    // const timer = setTimeout(()=>{
-    //   setCurrentCredit(100);
-    //   setLoading(false);
-    // }, 1500);
-
-    // return ()=> clearTimeout(timer);
 
     const fetchCredit = async ()=>{
 
@@ -39,7 +33,7 @@ const CreditTopUp = () => {
         setCurrentCredit(response.data.credit);
         
 
-      }catch(err){
+      }catch(err:any){
 
         console.error("Error fetching credit: ", err);
 
@@ -67,7 +61,7 @@ const CreditTopUp = () => {
     setSelectedPreset(amount);
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e:any) => {
 
     const value = e.target.value.replace(/[^0-9]/g, '');
     setTopUpAmount(value);
@@ -75,7 +69,7 @@ const CreditTopUp = () => {
 
   };
 
-  const handleTopUpSubmit = (e) => {
+  const handleTopUpSubmit = async (e:any) => {
     e.preventDefault();
 
     const amountToAdd = parseInt(topUpAmount, 10);
@@ -85,18 +79,28 @@ const CreditTopUp = () => {
       return;
     }
 
-    console.log(`Adding amount: ${amountToAdd} $...`);
+    setIsSubmitting(true);
+    setMessage({text:'', type: ''});
+    
+    try{
 
-    const newCredit = currentCredit + amountToAdd;
-    setCurrentCredit(newCredit);
+      const response = await topupCredit(amountToAdd);
 
-    setMessage({
-      text: `Top-up successful! You have added ${amountToAdd} $ Your new balance is ${newCredit}`,
-      type: 'success'
-    });
+      const newCredit = response.data.newCredit;
+      setCurrentCredit(newCredit);
+      setMessage({text: `Top-successful! new balance: ${newCredit.toLocaleString()} $` , type: 'success'});
+      setTopUpAmount('');
+      setSelectedPreset(null);
 
-    setTopUpAmount('');
-    setSelectedPreset(null);
+    }catch(err:any){
+
+       console.error("Error topping up:", err);
+      const errorMessage = err.response?.data?.message || 'Top-up issued';
+      setMessage({ text: errorMessage, type: 'error' });
+
+    }finally{
+      setIsSubmitting(false);
+    }
 
   };
 
@@ -122,7 +126,7 @@ const CreditTopUp = () => {
     <div className='credit-topup-container'>
       <h2>Credit Top-up</h2>
       <div className='credit-display'>
-        Balance: <span>{currentCredit.toLocaleString()}</span> $
+        Balance: <span>{currentCredit?.toLocaleString()}</span> $
       </div>
       <form onSubmit={handleTopUpSubmit} className='topup-form'>
         <label htmlFor='amount'>Select the amount to top up</label>
